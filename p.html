@@ -52,6 +52,22 @@ img{display:block;max-width:100%}
 .note{margin-top:14px;background:var(--soft);border-radius:14px;padding:11px 13px;font-size:12.5px;color:#5c4b86}
 .foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 40px}
 .loading{padding:40px 0;text-align:center;color:var(--muted)}
+.order{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px}
+.order-h{font-size:17px;font-weight:800;margin:0 0 4px}
+.order-sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.fld{display:block;margin-bottom:10px}
+.fld>span{display:block;font-size:12.5px;font-weight:700;color:#5c4b86;margin-bottom:5px}
+.fld input{width:100%;border:1px solid var(--line);background:#fbf9ff;border-radius:12px;padding:12px 13px;font:inherit;font-size:14px;color:var(--ink)}
+.fld input:focus{outline:2px solid var(--purple-light);outline-offset:1px;background:#fff}
+.order-pay{background:var(--soft);border-radius:12px;padding:9px 12px;font-size:12.5px;color:#5c4b86;font-weight:700;margin:2px 0 10px}
+.order-err{background:#fdecef;color:#a3132a;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:700;margin-bottom:10px;line-height:1.6}
+.order-submit{width:100%}
+.order-ok{background:#eefaf2;border:1px solid #cdebd9;border-radius:16px;padding:16px 14px;text-align:center}
+.order-ok b{display:block;font-size:15.5px;color:#12894f;margin-bottom:6px}
+.order-ok .ref{font-size:13px;color:var(--ink);margin-bottom:4px}
+.order-ok .hint{font-size:12.5px;color:#4b6b57;margin-bottom:12px}
+.btn-wa{background:#25d366;color:#fff;width:100%;box-shadow:0 14px 30px -18px rgba(18,137,79,.9)}
+.btn-link{background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;padding:10px 0 0;cursor:pointer;width:100%}
 </style>
 </head>
 <body>
@@ -114,6 +130,22 @@ img{display:block;max-width:100%}
     var ogI = document.querySelector('meta[property="og:image"]'); if (ogI && img0) ogI.setAttribute('content', img0);
     var md = document.querySelector('meta[name="description"]'); if (md && p.description) md.setAttribute('content', p.description);
 
+    var isDigital = /esim|e-?sim|120\s*go/i.test(String(p.title||'')+' '+String(p.category||''));
+    function orderBlock(){
+      return '<section class="order" id="orderBox">' +
+        '<h2 class="order-h">عمر الطلب ديالك</h2>' +
+        '<p class="order-sub">عمّر معلوماتك وكنتواصلو معاك فواتساب باش نأكدو الطلب.</p>' +
+        '<form id="inlineOrder" novalidate>' +
+          '<label class="fld"><span>الاسم الكامل</span><input id="oName" type="text" autocomplete="name" placeholder="الاسم اللي كيبان فالطلب"></label>' +
+          '<label class="fld"><span>رقم التيليفون</span><input id="oPhone" type="tel" inputmode="tel" dir="ltr" maxlength="20" placeholder="06 00 00 00 00"></label>' +
+          (isDigital ? '' : '<label class="fld" id="oAddrWrap"><span>المدينة والعنوان</span><input id="oAddr" type="text" autocomplete="street-address" placeholder="مثال: إمزورن، حي المسيرة، زنقة 12، رقم 5"></label>') +
+          '<div class="order-pay">' + (isDigital ? 'الدفع كيتفق عليه فواتساب قبل التفعيل' : 'الدفع عند التوصيل') + '</div>' +
+          '<div class="order-err" id="oErr" hidden></div>' +
+          '<button class="btn btn-main order-submit" type="submit" id="oSubmit">اطلب دابا</button>' +
+        '</form>' +
+        '<div class="order-ok" id="oOk" hidden></div>' +
+      '</section>';
+    }
     root.className='';
     root.innerHTML =
       '<article class="card"><div class="hero">' +
@@ -126,11 +158,12 @@ img{display:block;max-width:100%}
           '<p class="desc">'+esc(p.long_description||p.description||'')+'</p>' +
           '<div class="acts">' +
             (out ? '<button class="btn btn-main" type="button" disabled>غير متوفر دابا</button>'
-                 : '<a class="btn btn-main" id="orderBtn" href="'+esc(orderLink)+'">اطلب دابا</a>' +
+                 : '<a class="btn btn-soft" id="orderBtn" href="'+esc(orderLink)+'">صفحة الطلب</a>' +
                    '<button class="btn btn-soft" type="button" id="addBtn">زيد للسلة</button>') +
             '<button class="btn btn-soft" type="button" id="shareBtn">شارك</button>' +
           '</div>' +
           '<div class="note">التوصيل مجاني فالمغرب · الدفع عند التوصيل · كناكدو الطلب فواتساب</div>' +
+          (out ? '' : orderBlock()) +
         '</div>' +
       '</div></article>';
 
@@ -167,6 +200,120 @@ img{display:block;max-width:100%}
       if (navigator.share) { navigator.share(data).catch(function(){}); return; }
       if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function(){ share.textContent='تنسخ ✓'; window.setTimeout(function(){share.textContent='شارك';},1400); }).catch(function(){}); return; }
       window.prompt('انسخ الرابط:', url);
+    });
+
+    var MERCHANT_WA = '212663215317';
+    var formEl = document.getElementById('inlineOrder');
+    if (!formEl) { return; }
+    var fName = document.getElementById('oName');
+    var fPhone = document.getElementById('oPhone');
+    var fAddr = document.getElementById('oAddr');
+    var errEl = document.getElementById('oErr');
+    var okEl = document.getElementById('oOk');
+    var submitEl = document.getElementById('oSubmit');
+
+    function latinDigits(v){
+      return String(v==null?'':v)
+        .replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0)-0x0660); })
+        .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0)-0x06F0); });
+    }
+    function normPhone(v){
+      var raw = latinDigits(v).replace(/[^0-9+]/g, '');
+      if (raw.indexOf('+') > 0) { raw = raw.replace(/\+/g, ''); }
+      raw = raw.replace(/^\+/, '');
+      if (raw.indexOf('00212') === 0) { raw = '0' + raw.slice(5); }
+      else if (raw.indexOf('212') === 0 && raw.length >= 11) { raw = '0' + raw.slice(3); }
+      else if (/^[5-7]\d{7,8}$/.test(raw)) { raw = '0' + raw; }
+      if (!/^0[5-7]\d{7,8}$/.test(raw)) { return ''; }
+      return raw;
+    }
+    function showErr(msg){
+      errEl.textContent = msg;
+      errEl.hidden = false;
+    }
+    function sessionToken(){
+      try {
+        var s = JSON.parse(localStorage.getItem('nova_session_v1') || 'null');
+        return (s && s.access_token) ? s.access_token : '';
+      } catch (e) { return ''; }
+    }
+    function saveRow(row){
+      function post(token){
+        var h = { 'apikey': CFG.key, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
+        if (token) { h.Authorization = 'Bearer ' + token; }
+        return fetch(CFG.url + '/rest/v1/orders', { method: 'POST', headers: h, body: JSON.stringify(row) });
+      }
+      var tok = sessionToken();
+      return post(tok).then(function(r){
+        if (r.ok) { return true; }
+        if (tok && (r.status === 401 || r.status === 403)) {
+          return post('').then(function(r2){ return r2.ok; }).catch(function(){ return false; });
+        }
+        return false;
+      }).catch(function(){ return false; });
+    }
+    function waHref(text){
+      return 'https://wa.me/' + MERCHANT_WA + '?text=' + encodeURIComponent(text);
+    }
+
+    fPhone.addEventListener('input', function(){
+      var clean = latinDigits(fPhone.value).replace(/[^0-9+ ]/g, '');
+      if (clean !== fPhone.value) { fPhone.value = clean; }
+    });
+
+    formEl.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      errEl.hidden = true;
+      var name = fName.value.trim();
+      var phone = normPhone(fPhone.value);
+      var addr = fAddr ? fAddr.value.trim() : '';
+      if (!name) { showErr('كتب الاسم الكامل.'); fName.focus(); return; }
+      if (!phone) { showErr('رقم الهاتف ماشي صحيح. كتبو بحال 0663215317 ولا +212663215317'); fPhone.focus(); return; }
+      if (!isDigital && !addr) { showErr('كتب المدينة والعنوان باش نوصلو ليك الطلب.'); fAddr.focus(); return; }
+
+      var service = String(p.title||'') + (current ? ' — اللون: ' + current : '');
+      var method = isDigital ? 'wa' : 'cod';
+      var orderId = 'NV-' + String(Date.now()).slice(-8);
+      var row = {
+        id: orderId,
+        service: service,
+        amount: price || null,
+        customer_name: name,
+        phone: phone,
+        address: isDigital ? null : addr,
+        method: method,
+        status: 'pending'
+      };
+      var waText = [
+        'طلب جديد ' + orderId,
+        'الخدمة: ' + service,
+        'المبلغ: ' + money(price) + ' درهم',
+        'الاسم: ' + name,
+        'الهاتف: ' + phone,
+        isDigital ? '' : 'المدينة والعنوان: ' + addr,
+        'وسيلة الأداء: ' + (isDigital ? 'فواتساب قبل التفعيل' : 'الدفع عند التوصيل')
+      ].filter(Boolean).join('\n');
+
+      submitEl.disabled = true;
+      submitEl.textContent = 'كنسجلو الطلب...';
+      saveRow(row).then(function(saved){
+        submitEl.disabled = false;
+        submitEl.textContent = 'اطلب دابا';
+        if (!saved) {
+          showErr('ما قدرناش نسجلو الطلب دابا. عاود جرّب، ولا صيفط لينا الطلب فواتساب.');
+          return;
+        }
+        formEl.style.display = 'none';
+        okEl.innerHTML =
+          '<b>تسجل الطلب ✓</b>' +
+          '<div class="ref">رقم الطلب: ' + esc(orderId) + '</div>' +
+          '<div class="hint">' + (isDigital
+            ? 'غادي نتواصلو معاك فواتساب باش نتفقو على الدفع قبل التفعيل.'
+            : 'غادي نتواصلو معاك باش نأكدو التوصيل، والخلاص عند التوصيل.') + '</div>' +
+          '<a class="btn btn-wa" href="' + waHref(waText) + '" target="_blank" rel="noopener">حل واتساب</a>';
+        okEl.hidden = false;
+        okEl.scrollIntoView({ block: 'center' });
+      });
     });
   }
 })();
