@@ -326,9 +326,15 @@ img{display:block;max-width:100%}
     var tries = 0;
     function sync() {
       var fab = document.querySelector('.nh-btn');
-      var box = document.getElementById('orderBox') || document.getElementById('oOk');
-      if (!fab || !box) { return false; }
-      var b = box.getBoundingClientRect();
+      var parts = [document.querySelector('.note'), document.getElementById('orderBox'), document.getElementById('oOk')].filter(Boolean);
+      if (!fab || !parts.length) { return false; }
+      var rects = parts.map(function (e) { return e.getBoundingClientRect(); });
+      var b = {
+        left: Math.min.apply(null, rects.map(function (r) { return r.left; })),
+        right: Math.max.apply(null, rects.map(function (r) { return r.right; })),
+        top: Math.min.apply(null, rects.map(function (r) { return r.top; })),
+        bottom: Math.max.apply(null, rects.map(function (r) { return r.bottom; }))
+      };
       var baseBottom = window.innerWidth < 768 ? 86 : 24;
       var fabBottom = window.innerHeight - baseBottom;
       var fabTop = fabBottom - 52;
