@@ -72,8 +72,7 @@
         ' data-img="' + esc(c.image || '') + '"' +
         ' style="--sw:' + esc(c.hex || '#ccc') + '"></button>';
     }).join('') + '</span>' : '';
-    var link = out ? '#' : ('order.html?service=' + encodeURIComponent(p.title || '') + '&amount=' + price +
-      (firstColor ? '&color=' + encodeURIComponent(firstColor) : ''));
+    var link = out ? '#' : ('p.html?p=' + encodeURIComponent(p.slug || p.id));
     return '<article class="st-card"' + (colors.length > 1 ? ' data-cycle="1"' : '') + '>' +
       '<a class="st-link" href="' + link + '">' +
         '<span class="st-tile"' + (imgSrc ? ' style="background-image:url(&quot;' + esc(imgSrc) + '&quot;)"' : '') + '>' + img +
