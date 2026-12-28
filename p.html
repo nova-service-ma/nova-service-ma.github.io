@@ -329,8 +329,11 @@ img{display:block;max-width:100%}
       var box = document.getElementById('orderBox') || document.getElementById('oOk');
       if (!fab || !box) { return false; }
       var b = box.getBoundingClientRect();
-      var f = fab.getBoundingClientRect();
-      var clash = !(b.right <= f.left || f.right <= b.left || b.bottom <= f.top || f.bottom <= b.top);
+      var baseBottom = window.innerWidth < 768 ? 86 : 24;
+      var fabBottom = window.innerHeight - baseBottom;
+      var fabTop = fabBottom - 52;
+      var fabLeft = window.innerWidth - 14 - 52;
+      var clash = !(b.right <= fabLeft || (fabLeft + 52) <= b.left || b.bottom <= fabTop || fabBottom <= b.top);
       if (clash) {
         var lift = Math.round(window.innerHeight - b.top + 12);
         fab.style.bottom = Math.min(Math.max(lift, 24), Math.max(80, window.innerHeight - 90)) + 'px';
