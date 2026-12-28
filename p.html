@@ -320,6 +320,33 @@ img{display:block;max-width:100%}
       });
     });
   }
+
+  /* keep the floating help bubble off the order block */
+  (function () {
+    var tries = 0;
+    function sync() {
+      var fab = document.querySelector('.nh-btn');
+      var box = document.getElementById('orderBox') || document.getElementById('oOk');
+      if (!fab || !box) { return false; }
+      var b = box.getBoundingClientRect();
+      var f = fab.getBoundingClientRect();
+      var clash = !(b.right <= f.left || f.right <= b.left || b.bottom <= f.top || f.bottom <= b.top);
+      if (clash) {
+        var lift = Math.round(window.innerHeight - b.top + 12);
+        fab.style.bottom = Math.min(Math.max(lift, 24), Math.max(80, window.innerHeight - 90)) + 'px';
+      } else {
+        fab.style.bottom = '';
+      }
+      return true;
+    }
+    function start() {
+      if (sync()) { return; }
+      if (++tries < 40) { window.setTimeout(start, 250); }
+    }
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    start();
+  })();
 })();
 </script>
 <script src="nova-help.js"></script>
