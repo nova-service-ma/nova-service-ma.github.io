@@ -78,7 +78,8 @@ img{display:block;max-width:100%}
   }
   var key = param('p') || param('slug') || param('id');
   if (!key) { fail('ما لقيناش هاد المنتوج'); return; }
-  fetch(CFG.url+'/rest/v1/products?select=*&active=eq.true&or=(slug.eq.'+encodeURIComponent(key)+',id.eq.'+encodeURIComponent(key)+')', {headers:{apikey:CFG.key}, cache:'no-store'})
+  var isUuid = /^[0-9a-f]{8}-/i.test(key);
+  fetch(CFG.url+'/rest/v1/products?select=*&active=eq.true&'+(isUuid?'id':'slug')+'=eq.'+encodeURIComponent(key), {headers:{apikey:CFG.key}, cache:'no-store'})
     .then(function(r){return r.ok?r.json():[];})
     .then(function(rows){
       var p = (rows||[])[0];
