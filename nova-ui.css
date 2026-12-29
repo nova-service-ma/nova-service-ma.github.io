@@ -128,7 +128,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#c9b6ee;backgr
 .st-chips{display:flex;width:100%;gap:4px;flex-wrap:wrap;justify-content:flex-start;margin-top:5px;max-height:40px;overflow:hidden}
 .st-chip{background:#f7f4fe;color:#5c4b86;border:1px solid #eee7fb;border-radius:6px;
   font-size:10.5px;font-weight:700;padding:2px 6px;white-space:nowrap;line-height:1.5}
-.st-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:7px}
+.st-foot{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:auto;padding-top:7px}
+.st-actions{display:flex;align-items:center;gap:6px;width:100%}
+.st-buy{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;height:34px;border-radius:11px;background:linear-gradient(145deg,#10B981,#059669);color:#fff;font-size:12.5px;font-weight:800;text-decoration:none;box-shadow:0 10px 20px -12px rgba(5,150,105,.95);white-space:nowrap;letter-spacing:.2px}
+.st-buy:active{transform:translateY(1px)}
+.st-buy:hover{filter:brightness(1.04)}
 .st-price{display:flex;flex-direction:row;align-items:center;line-height:1.15;text-align:right;gap:5px}
 .st-price b{font-size:16px;font-weight:800;color:var(--ink)}
 .st-price b i{font-style:normal;font-size:10px;font-weight:700;color:var(--muted);margin-inline-start:2px}

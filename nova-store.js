@@ -93,11 +93,14 @@
         '<span class="st-price"><b>' + money(price) + '<i>درهم</i></b>' +
           (old > price ? '<span class="st-old"><s>' + money(old) + '</s> درهم</span>' : '') +
         '</span>' +
+        '<span class="st-actions">' +
+        (out ? '' : '<a class="st-buy" href="p.html?p=' + encodeURIComponent(p.slug || p.id) + '">اطلب دابا</a>') +
         '<button type="button" class="st-add"' + (out ? ' disabled' : '') +
           ' data-add data-id="' + esc(p.id) + '" data-title="' + esc(p.title) + '"' +
           ' data-price="' + price + '" data-image="' + esc(imgSrc || '') + '"' +
           ' data-color="' + esc(firstColor) + '"' +
           ' aria-label="زيد ' + esc(p.title) + ' للسلة">' + CART_IC + '</button>' +
+        '</span>' +
       '</span>' +
     '</article>';
   }
