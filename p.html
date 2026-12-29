@@ -38,6 +38,7 @@ img{display:block;max-width:100%}
 .title{font-size:clamp(19px,4.6vw,25px);font-weight:800;margin:2px 0 1px;line-height:1.3}
 .price{font-size:21px;font-weight:800;color:var(--purple-dark);line-height:1.25;margin:0}
 .price s{font-size:14px;color:var(--muted);font-weight:600;margin-inline-start:8px}
+.off{display:inline-block;background:#ffe8ec;color:#c02434;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800;margin-inline-start:8px;vertical-align:middle;line-height:1.6}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 6px}
 .chip{background:#f7f4fe;border:1px solid #eee7fb;color:#5c4b86;border-radius:7px;font-size:11px;font-weight:700;padding:3px 7px;line-height:1.45}
 .sws{display:flex;gap:9px;margin:10px 0 4px}
@@ -139,6 +140,7 @@ img{display:block;max-width:100%}
   function render(p){
     var price = Number(p.price)||0;
     var old = Number(p.old_price)||0;
+    var off = (old > price && price > 0) ? Math.round((1 - price/old) * 100) : 0;
     var out = (p.stock != null && Number(p.stock) <= 0);
     var colors = Array.isArray(p.colors) ? p.colors.filter(function(c){return c&&c.label;}) : [];
     var wantColor = param('color');
@@ -189,7 +191,7 @@ img{display:block;max-width:100%}
         '<div class="media"><img id="pimg" src="'+esc(img0)+'" alt="'+esc(p.title||'')+'">'+(out?'<span class="oos"><b>غير متوفر</b></span>':'')+'</div>' +
         '<div>' +
           '<h1 class="title">'+esc(p.title||'')+'</h1>' +
-          '<div class="price">'+money(price)+' درهم'+(old>price?'<s>'+money(old)+' درهم</s>':'')+'</div>' +
+          '<div class="price">'+money(price)+' درهم'+(old>price?'<s>'+money(old)+' درهم</s>':'')+(off>0?'<span class="off">-'+off+'٪</span>':'')+'</div>' +
           (feats?'<div class="chips">'+feats+'</div>':'') +
           sws + colorName +
           (out ? '' : orderBlock()) +

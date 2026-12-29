@@ -89,6 +89,7 @@
       '<span class="st-foot">' +
         '<span class="st-price"><b>' + money(price) + '<i>درهم</i></b>' +
           (old > price ? '<span class="st-old"><s>' + money(old) + '</s> درهم</span>' : '') +
+          (old > price && price > 0 ? '<span class="st-off">-' + Math.round((1 - price/old) * 100) + '٪</span>' : '') +
         '</span>' +
         '<button type="button" class="st-add"' + (out ? ' disabled' : '') +
           ' data-add data-id="' + esc(p.id) + '" data-title="' + esc(p.title) + '"' +
