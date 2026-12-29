@@ -142,7 +142,6 @@ img{display:block;max-width:100%}
         '<form id="inlineOrder" novalidate>' +
           '<label class="fld"><span>الاسم الكامل</span><input id="oName" type="text" autocomplete="name" placeholder="الاسم اللي كيبان فالطلب"></label>' +
           '<label class="fld"><span>رقم التيليفون</span><input id="oPhone" type="tel" inputmode="tel" dir="ltr" maxlength="20" placeholder="06 00 00 00 00"></label>' +
-          (isDigital ? '' : '<label class="fld" id="oAddrWrap"><span>المدينة والعنوان</span><input id="oAddr" type="text" autocomplete="street-address" placeholder="مثال: إمزورن، حي المسيرة، زنقة 12، رقم 5"></label>') +
           '<div class="order-pay">' + (isDigital ? 'الدفع كيتفق عليه فواتساب قبل التفعيل' : 'الدفع عند التوصيل') + '</div>' +
           '<div class="order-err" id="oErr" hidden></div>' +
           '<button class="btn btn-main order-submit" type="submit" id="oSubmit">اطلب دابا</button>' +
@@ -211,7 +210,6 @@ img{display:block;max-width:100%}
     if (!formEl) { return; }
     var fName = document.getElementById('oName');
     var fPhone = document.getElementById('oPhone');
-    var fAddr = document.getElementById('oAddr');
     var errEl = document.getElementById('oErr');
     var okEl = document.getElementById('oOk');
     var submitEl = document.getElementById('oSubmit');
@@ -270,10 +268,8 @@ img{display:block;max-width:100%}
       errEl.hidden = true;
       var name = fName.value.trim();
       var phone = normPhone(fPhone.value);
-      var addr = fAddr ? fAddr.value.trim() : '';
       if (!name) { showErr('كتب الاسم الكامل.'); fName.focus(); return; }
       if (!phone) { showErr('رقم الهاتف ماشي صحيح. كتبو بحال 0663215317 ولا +212663215317'); fPhone.focus(); return; }
-      if (!isDigital && !addr) { showErr('كتب المدينة والعنوان باش نوصلو ليك الطلب.'); fAddr.focus(); return; }
 
       var service = String(p.title||'') + (current ? ' — اللون: ' + current : '');
       var method = isDigital ? 'wa' : 'cod';
@@ -284,7 +280,7 @@ img{display:block;max-width:100%}
         amount: price || null,
         customer_name: name,
         phone: phone,
-        address: isDigital ? null : addr,
+        address: null,
         method: method,
         status: 'pending'
       };
@@ -294,7 +290,6 @@ img{display:block;max-width:100%}
         'المبلغ: ' + money(price) + ' درهم',
         'الاسم: ' + name,
         'الهاتف: ' + phone,
-        isDigital ? '' : 'المدينة والعنوان: ' + addr,
         'وسيلة الأداء: ' + (isDigital ? 'فواتساب قبل التفعيل' : 'الدفع عند التوصيل')
       ].filter(Boolean).join('\n');
 
@@ -311,9 +306,7 @@ img{display:block;max-width:100%}
         okEl.innerHTML =
           '<b>تسجل الطلب ✓</b>' +
           '<div class="ref">رقم الطلب: ' + esc(orderId) + '</div>' +
-          '<div class="hint">' + (isDigital
-            ? 'غادي نتواصلو معاك فواتساب باش نتفقو على الدفع قبل التفعيل.'
-            : 'غادي نتواصلو معاك باش نأكدو التوصيل، والخلاص عند التوصيل.') + '</div>' +
+          '<div class="hint">غادي نتواصلو معاك فواتساب باش نأكدو الطلب والعنوان</div>' +
           '<a class="btn btn-wa" href="' + waHref(waText) + '" target="_blank" rel="noopener">حل واتساب</a>';
         okEl.hidden = false;
         okEl.scrollIntoView({ block: 'center' });
