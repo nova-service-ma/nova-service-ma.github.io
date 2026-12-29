@@ -339,7 +339,7 @@ img{display:block;max-width:100%}
         'الاسم: ' + name,
         'الهاتف: ' + phone,
         isDigital ? '' : 'المدينة والعنوان: ' + addr,
-        'وسيلة الأداء: ' + (isDigital ? 'فواتساب قبل التفعيل' : 'الدفع عند التوصيل')
+        'وسيلة الدفع: ' + (isDigital ? 'فواتساب قبل التفعيل' : 'الدفع عند التوصيل')
       ].filter(Boolean).join('\n');
 
       submitEl.disabled = true;
