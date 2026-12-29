@@ -369,8 +369,15 @@ img{display:block;max-width:100%}
       var clash = !(b.right <= fabLeft || (fabLeft + 52) <= b.left || b.bottom <= fabTop || fabBottom <= b.top);
       if (clash) {
         var lift = Math.round(window.innerHeight - b.top + 12);
-        fab.style.bottom = Math.min(Math.max(lift, 24), Math.max(80, window.innerHeight - 90)) + 'px';
+        var cap = Math.max(80, window.innerHeight - 90);
+        if (lift > cap) {
+          fab.style.visibility = 'hidden';
+        } else {
+          fab.style.visibility = '';
+          fab.style.bottom = Math.max(lift, 24) + 'px';
+        }
       } else {
+        fab.style.visibility = '';
         fab.style.bottom = '';
       }
       return true;
