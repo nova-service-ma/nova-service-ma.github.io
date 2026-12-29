@@ -1016,6 +1016,8 @@ select:focus{outline:2px solid var(--purple);outline-offset:1px;border-color:var
           <div class="pf-mini">
             <div class="field"><label for="pfPrice">الثمن (درهم)</label><input id="pfPrice" type="number" min="0" step="0.01" inputmode="decimal"></div>
             <div class="field"><label for="pfOld">الثمن القديم</label><input id="pfOld" type="number" min="0" step="0.01" inputmode="decimal" placeholder="اختياري"></div>
+          <div class="field"><label for="pfBundleQty">عدد القطع فالعرض</label><input id="pfBundleQty" type="number" min="2" step="1" inputmode="numeric" placeholder="اختياري، مثلا 2"></div>
+          <div class="field"><label for="pfBundlePrice">ثمن العرض</label><input id="pfBundlePrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="اختياري، مثلا 399"><small style="display:block;font-size:11px;color:#8a83a0;margin-top:4px">كيتبان غير إلا تعمّرو بجوج: عدد القطع وثمن العرض</small></div>
             <div class="field"><label for="pfStock">الستوك</label><input id="pfStock" type="number" min="0" step="1" inputmode="numeric" placeholder="اختياري"></div>
           </div>
           <label class="check-row" style="margin-top:10px"><input type="checkbox" id="pfOos"> غير متوفر · ما كاينش فالستوك</label>
@@ -1717,6 +1719,8 @@ select:focus{outline:2px solid var(--purple);outline-offset:1px;border-color:var
   var pfPrice = document.getElementById('pfPrice');
   var pfCat = document.getElementById('pfCat');
   var pfOld = document.getElementById('pfOld');
+  var pfBundleQty = document.getElementById('pfBundleQty');
+  var pfBundlePrice = document.getElementById('pfBundlePrice');
   var pfStock = document.getElementById('pfStock');
   var pfOos = document.getElementById('pfOos');
   var pfRating = document.getElementById('pfRating');
@@ -2143,6 +2147,8 @@ select:focus{outline:2px solid var(--purple);outline-offset:1px;border-color:var
     pfPrice.value = p ? p.price : '';
     if (pfCat) { pfCat.value = p ? (p.category || '') : ''; }
     if (pfOld) { pfOld.value = p && p.old_price != null ? p.old_price : ''; }
+    if (pfBundleQty) { pfBundleQty.value = p && p.bundle_qty != null ? p.bundle_qty : ''; }
+    if (pfBundlePrice) { pfBundlePrice.value = p && p.bundle_price != null ? p.bundle_price : ''; }
     if (pfStock) { pfStock.value = p && p.stock != null ? p.stock : ''; }
     if (pfOos) { pfOos.checked = !!(p && p.stock != null && Number(p.stock) <= 0); }
     if (pfRating) { pfRating.value = p && p.rating != null ? p.rating : 0; }
@@ -2202,6 +2208,8 @@ select:focus{outline:2px solid var(--purple);outline-offset:1px;border-color:var
       price_note: pfNote.value.trim(),
       category: pfCat ? (pfCat.value || null) : null,
       old_price: pfOld && pfOld.value !== '' ? Number(pfOld.value) : null,
+      bundle_qty: pfBundleQty && pfBundleQty.value !== '' ? Number(pfBundleQty.value) : null,
+      bundle_price: pfBundlePrice && pfBundlePrice.value !== '' ? Number(pfBundlePrice.value) : null,
       stock: (pfOos && pfOos.checked) ? 0 : (pfStock && pfStock.value !== '' ? Number(pfStock.value) : null),
       rating: pfRating ? (Number(pfRating.value) || 0) : 0,
       review_count: pfReviews ? (Number(pfReviews.value) || 0) : 0,

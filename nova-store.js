@@ -51,6 +51,8 @@
   function cardHTML(p) {
     var price = Number(p.price) || 0;
     var old = Number(p.old_price) || 0;
+    var bq = Number(p.bundle_qty) || 0, bp = Number(p.bundle_price) || 0;
+    var bundle = (bq >= 2 && bp > 0) ? ('عرض: ' + (bq === 2 ? 'جوج' : bq + ' قطع') + ' بـ' + money(bp) + ' درهم') : '';
     var rev = Number(p.review_count) || 0;
     var rate = Number(p.rating) || 0;
     var out = (p.stock !== null && p.stock !== undefined && Number(p.stock) <= 0);
@@ -83,6 +85,7 @@
         rateHTML +
         (chips ? '<span class="st-chips">' + chips + '</span>' : '') +
         (firstColor ? '<span class="st-colorname">' + esc(firstColor) + '</span>' : '') +
+        (bundle ? '<span class="st-bundle">✦ ' + esc(bundle) + '</span>' : '') +
       '</a>' +
       (isEsim(p) ? visaLine() : '') +
       sws +
