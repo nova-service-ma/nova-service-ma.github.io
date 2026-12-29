@@ -890,11 +890,6 @@ select:focus{outline:2px solid var(--purple);outline-offset:1px;border-color:var
         </div>
 
         <div class="group-wrap" style="margin-top:22px">
-          <p class="group-label">الكوبونات</p>
-          <div class="group" id="adminCoupons"></div>
-        </div>
-
-        <div class="group-wrap" style="margin-top:22px">
           <p class="group-label">الكاروسيل · الصفحة الرئيسية</p>
           <div class="group" id="adminSlides"></div>
           <button type="button" class="btn btn-primary btn-block" id="newSlideBtn" style="margin-top:10px">زيد شريحة</button>
@@ -2373,21 +2368,6 @@ select:focus{outline:2px solid var(--purple);outline-offset:1px;border-color:var
         NovaAuth.api('/rest/v1/rpc/admin_set_flag', { method: 'POST', body: { target: u.id, flag: 'banned', value: !u.banned }, prefer: 'return=minimal' })
           .then(loadUsers).catch(function () {});
       }));
-      var cpBtn = miniBtn('كوبون 50 درهم', '', function () {
-        cpBtn.disabled = true;
-        NovaAuth.api('/rest/v1/rpc/admin_create_coupon', { method: 'POST', body: { p_value: 50, p_user: u.id, p_days: 30 } })
-          .then(function (r) {
-            var line = document.createElement('small');
-            line.dir = 'ltr';
-            line.style.textAlign = 'right';
-            line.style.fontWeight = '700';
-            line.textContent = (r && r.code) ? ('كوبون: ' + r.code) : 'تصاوب الكوبون';
-            main.appendChild(line);
-            loadCouponsAdmin();
-          })
-          .catch(function () { cpBtn.disabled = false; });
-      });
-      acts.appendChild(cpBtn);
       acts.appendChild(miniBtn(u.is_admin ? 'إزالة الإدارة' : 'ترقية لمسؤول', '', function () {
         NovaAuth.api('/rest/v1/rpc/admin_set_flag', { method: 'POST', body: { target: u.id, flag: 'is_admin', value: !u.is_admin }, prefer: 'return=minimal' })
           .then(loadUsers).catch(function () {});
@@ -2461,51 +2441,6 @@ select:focus{outline:2px solid var(--purple);outline-offset:1px;border-color:var
       .catch(function () {
         var el = document.getElementById('adminPoints');
         if (el) { el.innerHTML = '<div class="empty-row">ما قدرناش نجيبو المشاركين.</div>'; }
-      });
-  }
-
-        function renderCoupons(list) {
-    var el = document.getElementById('adminCoupons');
-    if (!el) { return; }
-    el.innerHTML = '';
-    if (!list || !list.length) {
-      el.innerHTML = '<div class="empty-row">ما كاين حتى كوبون. تقدر تعطي واحد لأي مستخدم من لائحة المستخدمين تحت.</div>';
-      return;
-    }
-    list.forEach(function (c) {
-      var row = document.createElement('div');
-      row.className = 'row static end';
-      var main = document.createElement('span');
-      main.className = 'row-main';
-      var b = document.createElement('b');
-      b.textContent = mad(c.value_mad) + ' درهم';
-      var code = document.createElement('small');
-      code.dir = 'ltr';
-      code.style.textAlign = 'right';
-      code.style.fontFamily = 'ui-monospace,Menlo,monospace';
-      code.textContent = c.code;
-      main.appendChild(b); main.appendChild(code);
-      var meta = document.createElement('small');
-      meta.style.whiteSpace = 'normal';
-      meta.textContent = (c.note ? c.note + ' · ' : '') +
-        new Date(c.created_at).toLocaleDateString('fr-FR') +
-        (c.expires_at ? ' · صالح حتى ' + new Date(c.expires_at).toLocaleDateString('fr-FR') : '');
-      main.appendChild(meta);
-      row.appendChild(main);
-      var pill = document.createElement('span');
-      pill.className = 'pill ' + (c.used_at ? '' : 'ok');
-      pill.textContent = c.used_at ? 'مستعمل' : 'صالح';
-      row.appendChild(pill);
-      el.appendChild(row);
-    });
-  }
-
-  function loadCouponsAdmin() {
-    NovaAuth.api('/rest/v1/coupons?select=code,value_mad,used_at,expires_at,note,created_at&order=created_at.desc&limit=30')
-      .then(renderCoupons)
-      .catch(function () {
-        var el = document.getElementById('adminCoupons');
-        if (el) { el.innerHTML = '<div class="empty-row">ما قدرناش نجيبو الكوبونات.</div>'; }
       });
   }
 
@@ -2668,7 +2603,6 @@ select:focus{outline:2px solid var(--purple);outline-offset:1px;border-color:var
       loadUsers();
       loadPoints();
       loadQuiz();
-      loadCouponsAdmin();
       NovaAuth.allOrders().then(render).catch(function () {
         listEl.innerHTML = '';
         var box = document.createElement('div');
@@ -2743,8 +2677,7 @@ select:focus{outline:2px solid var(--purple);outline-offset:1px;border-color:var
         msg.textContent = 'ما كاين حتى فائز فالأسبوع اللي فات: ما كانت حتى حركة نقاط.';
         return;
       }
-      msg.textContent = (r.existing ? 'الفائز معلم من قبل: ' : 'تعلن الفائز: ') + (r.name || '') +
-        ' · كوبون ' + r.code + ' · ' + (window.mad ? window.mad(r.value) : r.value) + ' درهم';
+      msg.textContent = (r.existing ? 'الفائز معلم من قبل: ' : 'تعلن الفائز: ') + (r.name || '');
     }).catch(function () {
       btn.disabled = false;
       btn.textContent = old;
