@@ -1,5 +1,5 @@
 /* NOVA SERVICE - service worker (PWA offline shell) */
-const VERSION = 'nova-v1';
+const VERSION = 'nova-v2';
 const SHELL = ['./', 'index.html', 'nova-ui.css', 'nova-store.js', 'nova-cart.js',
   'nova-help.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 

@@ -258,3 +258,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#c9b6ee;backgr
 .payline-lg .payvisa{font-size:12.5px;padding:6px 11px}
 .payline-lg .payvisa img{height:14px}
 .payline-lg .paynow{font-size:12.5px}
+
+/* ===== bottom bar clearance: last row of content always clears the fixed bar ===== */
+@media (max-width:859px){
+  body.has-mcta,
+  body:has(.mbar){padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+}
