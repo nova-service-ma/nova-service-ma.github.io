@@ -140,4 +140,116 @@
     document.body.appendChild(wrap);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mount); } else { mount(); }
+
+  /* ---- إعدادات الموقع: الحجم، البلاصة، والجر من طرف المالك ---- */
+  var SET = null;
+  var st2 = document.createElement('style');
+  st2.textContent = '.nh-btn{width:44px;height:44px;box-shadow:0 8px 20px rgba(91,33,182,.34)}.nh-btn svg{width:22px;height:22px}';
+  document.head.appendChild(st2);
+
+  function applyPos() {
+    if (!SET) { return; }
+    if (SET.help_visible === false) { btn.style.display = 'none'; return; }
+    btn.style.display = '';
+    var w = btn.offsetWidth || 44, h = btn.offsetHeight || 44;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    if (SET.pos_x == null || SET.pos_y == null) {
+      btn.style.left = '12px'; btn.style.right = 'auto';
+      btn.style.top = 'auto'; btn.style.bottom = '80px';
+      return;
+    }
+    var left = Math.round(vw * Number(SET.pos_x) / 100 - w / 2);
+    var top = Math.round(vh * Number(SET.pos_y) / 100 - h / 2);
+    left = Math.min(Math.max(left, 6), vw - w - 6);
+    top = Math.min(Math.max(top, 70), vh - h - 6);
+    btn.style.left = left + 'px'; btn.style.right = 'auto';
+    btn.style.top = top + 'px'; btn.style.bottom = 'auto';
+  }
+
+  function readSession() {
+    try { return JSON.parse(localStorage.getItem('nova_session_v1') || 'null'); } catch (e) { return null; }
+  }
+
+  function loadSettings() {
+    fetch(CFG.url + '/rest/v1/site_settings?select=*&id=eq.1', { headers: { apikey: CFG.key }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        SET = (rows && rows[0]) ? rows[0] : { help_visible: true, pos_x: null, pos_y: null };
+        applyPos();
+        enableDrag();
+      })
+      .catch(function () {});
+  }
+
+  var dragReady = false;
+  function enableDrag() {
+    if (dragReady) { return; }
+    var s = readSession();
+    if (!s || !s.access_token || !s.user_id) { return; }
+    fetch(CFG.url + '/rest/v1/profiles?select=is_admin&id=eq.' + encodeURIComponent(s.user_id), {
+      headers: { apikey: CFG.key, Authorization: 'Bearer ' + s.access_token }, cache: 'no-store'
+    }).then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!rows || !rows[0] || !rows[0].is_admin) { return; }
+        dragReady = true;
+        startDrag(s);
+      }).catch(function () {});
+  }
+
+  function startDrag(s) {
+    var hint = document.createElement('div');
+    hint.textContent = 'جرّها فين بغيتي';
+    hint.style.cssText = 'position:fixed;z-index:9997;background:rgba(29,23,48,.88);color:#fff;font:700 11px Tahoma,Arial,sans-serif;padding:5px 9px;border-radius:999px;pointer-events:none;display:none;direction:rtl;white-space:nowrap';
+    document.body.appendChild(hint);
+    btn.style.cursor = 'grab';
+    btn.style.touchAction = 'none';
+    var dragging = false, moved = false, ox = 0, oy = 0;
+
+    function placeHint() {
+      var b = btn.getBoundingClientRect();
+      hint.style.left = Math.max(6, Math.min(b.left, window.innerWidth - 120)) + 'px';
+      hint.style.top = Math.max(6, b.top - 30) + 'px';
+    }
+    btn.addEventListener('pointerenter', function () { if (!dragging) { hint.style.display = 'block'; placeHint(); } });
+    btn.addEventListener('pointerleave', function () { if (!dragging) { hint.style.display = 'none'; } });
+    btn.addEventListener('pointerdown', function (ev) {
+      if (wrap.classList.contains('on')) { return; }
+      dragging = true; moved = false;
+      btn.style.cursor = 'grabbing';
+      var b = btn.getBoundingClientRect();
+      ox = ev.clientX - b.left; oy = ev.clientY - b.top;
+      try { btn.setPointerCapture(ev.pointerId); } catch (e) {}
+      ev.preventDefault();
+    });
+    btn.addEventListener('pointermove', function (ev) {
+      if (!dragging) { return; }
+      moved = true;
+      var w = btn.offsetWidth, h = btn.offsetHeight;
+      var left = Math.min(Math.max(ev.clientX - ox, 6), window.innerWidth - w - 6);
+      var top = Math.min(Math.max(ev.clientY - oy, 70), window.innerHeight - h - 6);
+      btn.style.left = left + 'px'; btn.style.right = 'auto';
+      btn.style.top = top + 'px'; btn.style.bottom = 'auto';
+      hint.style.display = 'block'; placeHint();
+    });
+    btn.addEventListener('pointerup', function () {
+      if (!dragging) { return; }
+      dragging = false; btn.style.cursor = 'grab'; hint.style.display = 'none';
+      if (!moved) { return; }
+      var b = btn.getBoundingClientRect();
+      var x = Math.round(((b.left + b.width / 2) / window.innerWidth) * 1000) / 10;
+      var y = Math.round(((b.top + b.height / 2) / window.innerHeight) * 1000) / 10;
+      SET = SET || {}; SET.pos_x = x; SET.pos_y = y;
+      fetch(CFG.url + '/rest/v1/site_settings?id=eq.1', {
+        method: 'PATCH',
+        headers: { apikey: CFG.key, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ pos_x: x, pos_y: y, updated_at: new Date().toISOString() })
+      }).then(function (r) { if (!r.ok) { loadSettings(); } }).catch(function () { loadSettings(); });
+    });
+    btn.addEventListener('click', function (ev) {
+      if (moved) { moved = false; ev.stopImmediatePropagation(); ev.preventDefault(); }
+    }, true);
+    window.addEventListener('resize', applyPos);
+  }
+
+  loadSettings();
 })();

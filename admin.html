@@ -830,6 +830,19 @@ select:focus{outline:2px solid var(--purple);outline-offset:1px;border-color:var
   <div class="wrap">
     <div class="settings" style="max-width:620px;margin:0 auto">
 
+      <div class="card" id="siteSettingsCard">
+        <h2>إعدادات الموقع</h2>
+        <p class="sub">زر المساعدة اللي كيبان للزوار فكل الصفحات. تقدر تجرّه بيدك من الصفحة، وهنا كتحكم واش يبان.</p>
+        <div class="field"><label for="ssHelp">زر المساعدة</label>
+          <select id="ssHelp"><option value="1">ظاهر</option><option value="0">مخفي</option></select></div>
+        <p id="ssPos" style="font-size:12px;color:#6e6880;margin:2px 0 0">البلاصة: الافتراضية (تحت يسار)</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn btn-primary" type="button" id="ssSave">حفظ</button>
+          <button class="btn btn-light" type="button" id="ssReset">رجعها لبلاصتها الأصلية</button>
+        </div>
+        <p id="ssMsg" style="font-size:12px;color:#12894f;margin-top:8px" hidden></p>
+      </div>
+
       <p id="notReady" class="note" hidden>الحسابات مازال ما تفعّلاتش فهاد الموقع.</p>
 
       <div class="card" id="denied" hidden>
@@ -3745,6 +3758,54 @@ select:focus{outline:2px solid var(--purple);outline-offset:1px;border-color:var
   sfCancel.addEventListener('click', function () { form.hidden = true; editing = null; setErr(''); });
   newBtn.addEventListener('click', function () { openForm(null); });
 
+  load();
+})();
+</script>
+<script>
+(function () {
+  var card = document.getElementById('siteSettingsCard');
+  if (!card) { return; }
+  var KEY = 'sb_publishable_3_9a7d0Wfxbe6Kuw0m92UQ_QbUx6PGs';
+  var U = 'https://yxkgjuhzmzagihyxmwgf.supabase.co';
+  var sel = document.getElementById('ssHelp');
+  var posEl = document.getElementById('ssPos');
+  var msg = document.getElementById('ssMsg');
+  function tok() {
+    try { var s = JSON.parse(localStorage.getItem('nova_session_v1') || 'null'); return (s && s.access_token) || ''; } catch (e) { return ''; }
+  }
+  function say(t, bad) {
+    msg.hidden = false; msg.textContent = t; msg.style.color = bad ? '#a3132a' : '#12894f';
+    setTimeout(function () { msg.hidden = true; }, 2200);
+  }
+  function load() {
+    fetch(U + '/rest/v1/site_settings?select=*&id=eq.1', { headers: { apikey: KEY }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var s = rows && rows[0]; if (!s) { return; }
+        sel.value = s.help_visible === false ? '0' : '1';
+        posEl.textContent = (s.pos_x == null || s.pos_y == null)
+          ? 'البلاصة: الافتراضية (تحت يسار)'
+          : 'البلاصة: ' + s.pos_x + '٪ أفقيا · ' + s.pos_y + '٪ عموديا';
+      }).catch(function () {});
+  }
+  function patch(body) {
+    var t = tok();
+    if (!t) { say('خاصك تكون داخل بحسابك.', true); return; }
+    fetch(U + '/rest/v1/site_settings?id=eq.1', {
+      method: 'PATCH',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (r.ok) { say('تسجل ✓'); load(); }
+      else { say('ما قدرناش نحفظو (' + r.status + ')', true); }
+    }).catch(function () { say('مشكل فالاتصال', true); });
+  }
+  function saveVisible() { patch({ help_visible: sel.value === '1', updated_at: new Date().toISOString() }); }
+  sel.addEventListener('change', saveVisible);
+  document.getElementById('ssSave').addEventListener('click', saveVisible);
+  document.getElementById('ssReset').addEventListener('click', function () {
+    patch({ pos_x: null, pos_y: null, updated_at: new Date().toISOString() });
+  });
   load();
 })();
 </script>

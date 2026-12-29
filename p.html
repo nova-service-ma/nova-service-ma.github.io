@@ -359,49 +359,6 @@ img{display:block;max-width:100%}
     });
   }
 
-  /* keep the floating help bubble off the order block */
-  (function () {
-    var tries = 0;
-    function sync() {
-      var fab = document.querySelector('.nh-btn');
-      var parts = [document.querySelector('.sws'), document.querySelector('.acts'), document.querySelector('.note'), document.querySelector('.order-pay'), document.getElementById('oSubmit'), document.getElementById('oOk')].filter(Boolean);
-      if (!fab || !parts.length) { return false; }
-      var rects = parts.map(function (e) { return e.getBoundingClientRect(); }).filter(function (r) { return r.width > 0 && r.height > 0; });
-      if (!rects.length) { return false; }
-      var b = {
-        left: Math.min.apply(null, rects.map(function (r) { return r.left; })),
-        right: Math.max.apply(null, rects.map(function (r) { return r.right; })),
-        top: Math.min.apply(null, rects.map(function (r) { return r.top; })),
-        bottom: Math.max.apply(null, rects.map(function (r) { return r.bottom; }))
-      };
-      var baseBottom = window.innerWidth < 768 ? 86 : 24;
-      var fabBottom = window.innerHeight - baseBottom;
-      var fabTop = fabBottom - 52;
-      var fabLeft = window.innerWidth - 14 - 52;
-      var clash = !(b.right <= fabLeft || (fabLeft + 52) <= b.left || b.bottom <= fabTop || fabBottom <= b.top);
-      if (clash) {
-        var lift = Math.round(window.innerHeight - b.top + 12);
-        var cap = Math.max(80, window.innerHeight - 90);
-        if (lift > cap) {
-          fab.style.visibility = 'hidden';
-        } else {
-          fab.style.visibility = '';
-          fab.style.bottom = Math.max(lift, 24) + 'px';
-        }
-      } else {
-        fab.style.visibility = '';
-        fab.style.bottom = '';
-      }
-      return true;
-    }
-    function start() {
-      if (sync()) { return; }
-      if (++tries < 40) { window.setTimeout(start, 250); }
-    }
-    window.addEventListener('scroll', sync, { passive: true });
-    window.addEventListener('resize', sync);
-    start();
-  })();
 })();
 </script>
 <script src="nova-help.js"></script>
