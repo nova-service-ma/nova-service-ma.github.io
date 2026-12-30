@@ -33,7 +33,13 @@
     + 'border-radius:14px;padding:12px;font-size:13.5px;font-weight:800;margin-top:4px}'
     + '.nh-wa svg{width:19px;height:19px;fill:#fff;stroke:none}'
     + '.nh-foot{font-size:11px;color:#8b8598;text-align:center;margin-top:8px;line-height:1.7}'
-    + '@media(min-width:768px){.nh-btn{bottom:24px}.nh-wrap{bottom:88px}}';
+    + '.nh-wafab{position:fixed;right:14px;bottom:86px;z-index:9997;width:54px;height:54px;border-radius:50%;'
+    + 'background:#25d366;display:grid;place-items:center;text-decoration:none;'
+    + 'box-shadow:0 12px 26px -10px rgba(37,211,102,.85);transition:transform .15s ease}'
+    + '.nh-wafab:active{transform:scale(.94)}'
+    + '.nh-wafab svg{width:29px;height:29px;fill:#fff;stroke:none}'
+    + '.nh-btn{bottom:152px}'
+    + '@media(min-width:768px){.nh-wafab{bottom:24px}.nh-btn{bottom:90px}.nh-wrap{bottom:88px}}';
 
   var st = document.createElement('style');
   st.textContent = css;
@@ -47,6 +53,14 @@
   btn.className = 'nh-btn';
   btn.setAttribute('aria-label', 'مساعدة');
   btn.innerHTML = ICON + '<i class="nh-dot"></i>';
+
+  var waFab = document.createElement('a');
+  waFab.className = 'nh-wafab';
+  waFab.href = 'https://wa.me/' + WA;
+  waFab.target = '_blank';
+  waFab.rel = 'noopener';
+  waFab.setAttribute('aria-label', 'طلب ولا سؤال فواتساب');
+  waFab.innerHTML = WAI;
 
   var wrap = document.createElement('div');
   wrap.className = 'nh-wrap';
@@ -136,6 +150,7 @@
   });
 
   function mount() {
+    document.body.appendChild(waFab);
     document.body.appendChild(btn);
     document.body.appendChild(wrap);
   }
