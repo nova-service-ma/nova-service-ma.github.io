@@ -135,7 +135,7 @@ img{display:block;max-width:100%}
   var CFG = window.NOVA_AUTH;
   var root = document.getElementById('root');
   var MERCHANT_WA = '212663215317';
-  var STATIC_SLUGS = { 'airpods-4': 1, 'watch-classic': 1, 'net-120go-esim': 1 };
+  var STATIC_SLUGS = {};
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
   function money(n){var v=Number(n)||0;var s=(Math.round(v*100)/100).toFixed(2);if(s.slice(-3)==='.00'){s=s.slice(0,-3);}return s;}
   function param(n){try{return new URLSearchParams(location.search).get(n)||'';}catch(e){return '';}}

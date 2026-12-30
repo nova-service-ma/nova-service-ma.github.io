@@ -2,7 +2,7 @@
 (function () {
   var CFG = { url: 'https://yxkgjuhzmzagihyxmwgf.supabase.co', key: 'sb_publishable_3_9a7d0Wfxbe6Kuw0m92UQ_QbUx6PGs' };
   var CACHE = 'nova_products_v2';
-  var STATIC_PAGES = { 'airpods-4': 1, 'watch-classic': 1, 'net-120go-esim': 1 };
+  var STATIC_PAGES = {};
 
   function money(n) {
     var v = Number(n) || 0;
