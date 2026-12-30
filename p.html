@@ -45,6 +45,15 @@ img{display:block;max-width:100%}
 .sw{width:30px;height:30px;border-radius:50%;border:2px solid #ddd;cursor:pointer;padding:0}
 .sw.on{outline:2px solid var(--purple);outline-offset:2px}
 .desc{color:var(--muted);font-size:13.5px;line-height:1.55;margin:8px 0 0;white-space:pre-line}
+.pmeta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:9px 0 0}
+.catpill{display:inline-flex;align-items:center;gap:5px;background:#f7f4fe;border:1px solid #eee7fb;color:#5c4b86;border-radius:999px;font-size:11.5px;font-weight:800;padding:4px 10px;line-height:1.5}
+.stk{display:inline-flex;align-items:center;gap:6px;border-radius:999px;font-size:11.5px;font-weight:800;padding:4px 10px;border:1px solid;line-height:1.5}
+.stk i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.stk-in{background:#eefaf2;border-color:#c9ecd6;color:#0f7a46}
+.stk-low{background:#fff7e6;border-color:#f6e2b4;color:#8a5a00}
+.stk-out{background:#fdecef;border-color:#f6cdd5;color:#a3132a}
+.btn-wa2{background:linear-gradient(145deg,#22c55e,#159a4c);color:#fff;flex:1 1 100%;box-shadow:0 14px 30px -16px rgba(21,154,76,.95);text-decoration:none}
+.btn-wa2 svg{width:19px;height:19px;fill:currentColor;stroke:none;flex:0 0 auto}
 .acts{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px 18px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
 .btn-main{background:linear-gradient(145deg,var(--purple-light),var(--purple-dark));color:#fff;flex:1 1 190px;box-shadow:0 14px 30px -16px rgba(109,53,197,.9)}
@@ -125,6 +134,8 @@ img{display:block;max-width:100%}
 (function () {
   var CFG = window.NOVA_AUTH;
   var root = document.getElementById('root');
+  var MERCHANT_WA = '212663215317';
+  var STATIC_SLUGS = { 'airpods-4': 1, 'watch-classic': 1, 'net-120go-esim': 1 };
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
   function money(n){var v=Number(n)||0;var s=(Math.round(v*100)/100).toFixed(2);if(s.slice(-3)==='.00'){s=s.slice(0,-3);}return s;}
   function param(n){try{return new URLSearchParams(location.search).get(n)||'';}catch(e){return '';}}
@@ -132,19 +143,23 @@ img{display:block;max-width:100%}
     root.className='';
     root.innerHTML='<div class="card" style="text-align:center"><h1 class="title">'+esc(msg)+'</h1><p class="desc">شوف المنتوجات اللي عندنا فالمتجر.</p><div class="acts"><a class="btn btn-main" href="index.html">المنتوجات</a></div></div>';
   }
-  var key = param('p') || param('slug') || param('id');
+  var key = param('p') || param('slug') || param('id') || (root.getAttribute('data-slug') || '');
   if (!key) { fail('ما لقيناش هاد المنتوج'); return; }
   var isUuid = /^[0-9a-f]{8}-/i.test(key);
-  fetch(CFG.url+'/rest/v1/products?select=*&active=eq.true&'+(isUuid?'id':'slug')+'=eq.'+encodeURIComponent(key), {headers:{apikey:CFG.key}, cache:'no-store'})
-    .then(function(r){return r.ok?r.json():[];})
-    .then(function(rows){
-      var p = (rows||[])[0];
+  var pReq = fetch(CFG.url+'/rest/v1/products?select=*&active=eq.true&'+(isUuid?'id':'slug')+'=eq.'+encodeURIComponent(key), {headers:{apikey:CFG.key}, cache:'no-store'})
+    .then(function(r){return r.ok?r.json():[];});
+  var cReq = fetch(CFG.url+'/rest/v1/categories?select=slug,name&active=eq.true', {headers:{apikey:CFG.key}, cache:'no-store'})
+    .then(function(r){return r.ok?r.json():[];}).catch(function(){return [];});
+  Promise.all([pReq, cReq])
+    .then(function(res){
+      var rows = res[0] || [], cats = res[1] || [];
+      var p = rows[0];
       if (!p) { fail('ما لقيناش هاد المنتوج'); return; }
-      render(p);
+      render(p, cats);
     })
-    .catch(function(){ fail('ما قدرناش نجيبو المنتوج'); });
+    .catch(function(){ if (!root.getAttribute('data-slug')) { fail('ما قدرناش نجيبو المنتوج'); } });
 
-  function render(p){
+  function render(p, cats){
     var price = Number(p.price)||0;
     var old = Number(p.old_price)||0;
     var bq = Number(p.bundle_qty)||0, bp = Number(p.bundle_price)||0;
@@ -165,6 +180,25 @@ img{display:block;max-width:100%}
     }).join('')+'</div>' : '';
     var colorName = first ? '<div style="font-size:12.5px;color:var(--muted);margin-top:3px">اللون: <b id="cname">'+esc(first.label)+'</b></div>' : '';
     var orderLink = 'order.html?service='+encodeURIComponent(p.title||'')+'&amount='+price+(first?'&color='+encodeURIComponent(first.label):'');
+
+    var pageUrl = STATIC_SLUGS[p.slug] ? ('https://nova-service-ma.github.io/' + p.slug + '.html')
+      : (location.origin + '/p.html?p=' + encodeURIComponent(p.slug || p.id));
+
+    var catName = '';
+    (cats||[]).forEach(function(c){ if (c && String(c.slug) === String(p.category||'')) { catName = c.name || ''; } });
+    var catHTML = catName ? ('<a class="catpill" href="categories.html#'+esc(p.category)+'">'+esc(catName)+'</a>') : '';
+
+    var stock = (p.stock === null || p.stock === undefined) ? null : Number(p.stock);
+    var stockHTML;
+    if (stock === null) { stockHTML = '<span class="stk stk-in"><i></i>متوفر للطلب</span>'; }
+    else if (stock <= 0) { stockHTML = '<span class="stk stk-out"><i></i>غير متوفر دابا</span>'; }
+    else if (stock <= 5) { stockHTML = '<span class="stk stk-low"><i></i>بقاو ' + stock + ' قطع</span>'; }
+    else { stockHTML = '<span class="stk stk-in"><i></i>متوفر</span>'; }
+
+    var waOrder = 'https://wa.me/' + MERCHANT_WA + '?text=' + encodeURIComponent(
+      'سلام، بغيت نطلب: ' + (p.title||'') + (first ? (' — اللون: ' + first.label) : '') +
+      ' — ' + money(price) + ' درهم\n' + pageUrl);
+
 
     document.title = (p.title||'المنتوج') + ' · نوفا سيرفيس';
     var ogT = document.querySelector('meta[property="og:title"]'); if (ogT) ogT.setAttribute('content', document.title);
@@ -201,6 +235,7 @@ img{display:block;max-width:100%}
           '<h1 class="title">'+esc(p.title||'')+'</h1>' +
           '<div class="price">'+money(price)+' درهم'+(old>price?'<s>'+money(old)+' درهم</s>':'')+'</div>' +
           (bundle ? '<div class="bundle">✦ ' + esc(bundle) + '</div>' : '') +
+          ((catHTML||stockHTML) ? '<div class="pmeta">'+catHTML+stockHTML+'</div>' : '') +
           (feats?'<div class="chips">'+feats+'</div>':'') +
           sws + colorName +
           (out ? '' : orderBlock()) +
@@ -209,6 +244,9 @@ img{display:block;max-width:100%}
                  : '<a class="btn btn-soft" id="orderBtn" href="'+esc(orderLink)+'">صفحة الطلب</a>' +
                    '<button class="btn btn-soft" type="button" id="addBtn">زيد للسلة</button>') +
             '<button class="btn btn-soft" type="button" id="shareBtn">شارك</button>' +
+            (out ? '' : '<a class="btn btn-wa2" id="waOrderBtn" href="'+esc(waOrder)+'" target="_blank" rel="noopener">'
+                 + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.8l-.3-.2-2.6.7.7-2.5-.2-.3A8 8 0 0 1 12 4zm-3.3 4.2c-.2 0-.5.1-.7.4-.3.3-.9.9-.9 2s.8 2.2 1 2.4c.1.2 1.6 2.5 4 3.4 2 .8 2.4.7 2.9.6.4 0 1.3-.5 1.5-1.1.2-.6.2-1 .1-1.1 0-.1-.2-.2-.4-.3l-1.5-.7c-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1-.2-.1-.9-.3-1.7-1-.6-.6-1-1.2-1.2-1.5-.1-.2 0-.3.1-.4l.4-.5c.1-.2.1-.3.2-.5 0-.1 0-.3-.1-.4l-.6-1.5c-.2-.4-.4-.4-.5-.4z"/></svg>'
+                 + 'اطلب دابا فواتساب</a>') +
           '</div>' +
           '<div class="note">التوصيل مجاني فالمغرب · الدفع عند التوصيل · كناكدو الطلب فواتساب</div>' +
           '<p class="desc">'+esc(p.long_description||p.description||'')+'</p>' +
@@ -243,14 +281,13 @@ img{display:block;max-width:100%}
 
     var share = document.getElementById('shareBtn');
     if (share) share.addEventListener('click', function () {
-      var url = location.origin + location.pathname + '?p=' + encodeURIComponent(p.slug || p.id);
+      var url = pageUrl;
       var data = { title: p.title || 'نوفا سيرفيس', text: (p.title||'') + ' · ' + money(price) + ' درهم', url: url };
       if (navigator.share) { navigator.share(data).catch(function(){}); return; }
       if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function(){ share.textContent='تنسخ ✓'; window.setTimeout(function(){share.textContent='شارك';},1400); }).catch(function(){}); return; }
       window.prompt('انسخ الرابط:', url);
     });
 
-    var MERCHANT_WA = '212663215317';
     var formEl = document.getElementById('inlineOrder');
     if (!formEl) { return; }
     var fName = document.getElementById('oName');
